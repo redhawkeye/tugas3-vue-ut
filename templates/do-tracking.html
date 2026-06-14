@@ -1,0 +1,194 @@
+<template id="tpl-tracking">
+    <section class="module">
+        <div class="module-grid tracking-layout">
+            <div class="stack gap-lg">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2 class="panel-title">Tracking Delivery Order</h2>
+                            <p class="panel-subtitle">
+                                Gunakan nomor DO atau NIM untuk mencari data. Tekan Enter untuk submit
+                                dan Esc untuk menghapus kata kunci pencarian.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="search-row">
+                        <input
+                            v-model.trim="searchText"
+                            placeholder="Cari nomor DO atau NIM"
+                            @keydown.enter.prevent="submitSearch"
+                            @keydown.esc.prevent="clearSearch"
+                        >
+                        <button type="button" class="primary-button" @click="submitSearch">
+                            Cari
+                        </button>
+                        <button type="button" class="ghost-button" @click="clearSearch">
+                            Reset
+                        </button>
+                    </div>
+
+                    <p class="muted" v-if="hasSearched">
+                        Menampilkan {{ displayedOrders.length }} data untuk kata kunci
+                        <strong>{{ committedSearch || "semua data" }}</strong>.
+                    </p>
+
+                    <div class="order-list">
+                        <article
+                            v-for="order in displayedOrders"
+                            v-bind:key="order.nomorDO"
+                            class="order-card"
+                            v-bind:class="{ active: selectedOrderId === order.nomorDO }"
+                            @click="pickOrder(order.nomorDO)"
+                        >
+                            <div class="order-top">
+                                <div>
+                                    <p class="eyebrow">{{ order.nomorDO }}</p>
+                                    <h3>{{ order.nama }}</h3>
+                                    <p>NIM {{ order.nim }} · {{ order.upbjj }}</p>
+                                </div>
+
+                                <span class="delivery-chip" :class="deliveryTone(order.status)">
+                                    {{ order.status }}
+                                </span>
+                            </div>
+
+                            <div class="order-meta-grid">
+                                <div>
+                                    <span>Tanggal Kirim</span>
+                                    <strong>{{ order.tanggalKirim | longDate }}</strong>
+                                </div>
+                                <div>
+                                    <span>Ekspedisi</span>
+                                    <strong>{{ order.ekspedisi }}</strong>
+                                </div>
+                                <div>
+                                    <span>Paket</span>
+                                    <strong>{{ packageLabel(order.paketKode) }}</strong>
+                                </div>
+                                <div>
+                                    <span>Total</span>
+                                    <strong>{{ order.total | currencyIdr }}</strong>
+                                </div>
+                            </div>
+
+                            <div class="timeline-preview" v-if="order.perjalanan.length">
+                                <span class="mini-title">Update Terakhir</span>
+                                <p>{{ order.perjalanan[0].keterangan }}</p>
+                                <small>{{ order.perjalanan[0].waktu | dateTimeLocal }}</small>
+                            </div>
+                        </article>
+
+                        <div v-if="!displayedOrders.length" class="empty-state">
+                            Data delivery order tidak ditemukan untuk kata kunci yang dimasukkan.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stack gap-lg">
+                <div class="panel" v-if="selectedOrder">
+                    <div class="panel-head">
+                        <div>
+                            <h2 class="panel-title">Detail Pengiriman</h2>
+                            <p class="panel-subtitle">
+                                Rangkuman paket, status, dan histori progress perjalanan delivery order.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="detail-heading">
+                        <p class="eyebrow">{{ selectedOrder.nomorDO }}</p>
+                        <h2 class="panel-title">{{ selectedOrder.nama }}</h2>
+                        <p class="muted">NIM {{ selectedOrder.nim }} · {{ selectedOrder.upbjj }}</p>
+                    </div>
+
+                    <div class="detail-grid">
+                        <div>
+                            <span>Ekspedisi</span>
+                            <strong>{{ selectedOrder.ekspedisi }}</strong>
+                        </div>
+                        <div>
+                            <span>Status Saat Ini</span>
+                            <strong>{{ selectedOrder.status }}</strong>
+                        </div>
+                        <div>
+                            <span>Tanggal Kirim</span>
+                            <strong>{{ selectedOrder.tanggalKirim | longDate }}</strong>
+                        </div>
+                        <div>
+                            <span>Total Harga</span>
+                            <strong>{{ selectedOrder.total | currencyIdr }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="package-preview">
+                        <span class="mini-title">Isi Paket Bahan Ajar</span>
+                        <p class="muted">{{ packageLabel(selectedOrder.paketKode) }}</p>
+                        <ul class="inline-list">
+                            <li v-for="(item, index) in packageItems(selectedOrder.paketKode)" :key="item">
+                                {{ index + 1 }}. {{ item }}
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="timeline">
+                        <article
+                            v-for="(step, index) in selectedOrder.perjalanan"
+                            :key="selectedOrder.nomorDO + '-' + index"
+                            class="timeline-item"
+                        >
+                            <h4>{{ step.waktu | dateTimeLocal }}</h4>
+                            <p>{{ step.keterangan }}</p>
+                        </article>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2 class="panel-title">Tambah Progress Pengiriman</h2>
+                            <p class="panel-subtitle">
+                                Waktu progress diambil dari local time saat data disimpan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <form @submit.prevent="submitProgress">
+                        <label class="field">
+                            <span>Nomor Delivery Order</span>
+                            <select v-model="progressForm.nomorDO" @keydown.enter.prevent="submitProgress">
+                                <option disabled value="">Pilih delivery order</option>
+                                <option v-for="order in sourceOrders" v-bind:key="order.nomorDO" v-bind:value="order.nomorDO">
+                                    {{ order.nomorDO }} · {{ order.nama }}
+                                </option>
+                            </select>
+                        </label>
+
+                        <label class="field" style="margin-top: 14px;">
+                            <span>Keterangan Progress</span>
+                            <textarea
+                                v-model.trim="progressForm.keterangan"
+                                placeholder="Contoh: Paket tiba di hub Denpasar dan siap diantar."
+                                @keydown.ctrl.enter.prevent="submitProgress"
+                            ></textarea>
+                        </label>
+
+                        <div class="field-errors" v-if="Object.keys(progressErrors).length">
+                            <div class="error-item" v-for="(message, fieldName) in progressErrors" :key="fieldName">
+                                {{ fieldName }}: {{ message }}
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-button">Simpan Progress</button>
+                            <button type="button" class="ghost-button" @click="progressForm.keterangan = ''">
+                                Kosongkan Catatan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>

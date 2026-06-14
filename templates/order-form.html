@@ -1,0 +1,119 @@
+<template id="tpl-order">
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2 class="panel-title">Tambah Delivery Order Baru</h2>
+                <p class="panel-subtitle">
+                    Nomor DO tergenerate otomatis, paket menentukan total harga, dan Enter akan
+                    langsung menyimpan data order baru.
+                </p>
+            </div>
+        </div>
+
+        <form @submit.prevent="submitForm">
+            <div class="form-grid">
+                <label class="field">
+                    <span>Nomor DO</span>
+                    <input class="readonly-field" v-bind:value="displayNumber" readonly>
+                </label>
+
+                <label class="field">
+                    <span>NIM</span>
+                    <input v-model.trim="localOrder.nim" @keydown.enter.prevent="submitForm">
+                </label>
+
+                <label class="field">
+                    <span>Nama</span>
+                    <input v-model.trim="localOrder.nama" @keydown.enter.prevent="submitForm">
+                </label>
+
+                <label class="field">
+                    <span>UT-Daerah</span>
+                    <select v-model="localOrder.upbjj" @keydown.enter.prevent="submitForm">
+                        <option disabled value="">Pilih UT-daerah</option>
+                        <option v-for="upbjj in upbjjList" v-bind:key="upbjj" v-bind:value="upbjj">
+                            {{ upbjj }}
+                        </option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>Ekspedisi</span>
+                    <select v-model="localOrder.ekspedisiKode" @keydown.enter.prevent="submitForm">
+                        <option disabled value="">Pilih ekspedisi</option>
+                        <option
+                            v-for="option in availableShippingOptions"
+                            v-bind:key="option.kode"
+                            v-bind:value="option.kode"
+                        >
+                            {{ option.nama }}
+                        </option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>Paket Bahan Ajar</span>
+                    <select v-model="localOrder.paketKode" @keydown.enter.prevent="submitForm">
+                        <option disabled value="">Pilih paket</option>
+                        <option
+                            v-for="packet in availablePackages"
+                            v-bind:key="packet.kode"
+                            v-bind:value="packet.kode"
+                        >
+                            {{ packet.kode }} · {{ packet.nama }}
+                        </option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>Tanggal Kirim</span>
+                    <input type="date" v-model="localOrder.tanggalKirim" @keydown.enter.prevent="submitForm">
+                </label>
+
+                <label class="field">
+                    <span>Total Harga</span>
+                    <input class="readonly-field" v-bind:value="localOrder.total | currencyIdr" readonly>
+                </label>
+            </div>
+
+            <div class="package-preview" v-if="selectedPackage">
+                <span class="mini-title">Detail Paket</span>
+                <div class="mini-grid">
+                    <div>
+                        <div class="muted">Nama Paket</div>
+                        <strong>{{ selectedPackage.nama }}</strong>
+                    </div>
+                    <div>
+                        <div class="muted">Ekspedisi</div>
+                        <strong>{{ selectedShippingName || '-' }}</strong>
+                    </div>
+                    <div>
+                        <div class="muted">Tanggal Kirim</div>
+                        <strong>{{ localOrder.tanggalKirim | longDate }}</strong>
+                    </div>
+                    <div>
+                        <div class="muted">Total</div>
+                        <strong>{{ selectedPackage.harga | currencyIdr }}</strong>
+                    </div>
+                </div>
+
+                <ul class="inline-list">
+                    <li v-for="(kode, index) in selectedPackage.isi" :key="kode">
+                        {{ index + 1 }}. {{ kode }}
+                    </li>
+                </ul>
+            </div>
+
+            <div class="field-errors" v-if="hasErrors">
+                <div class="error-item" v-for="(message, fieldName) in validationErrors" :key="fieldName">
+                    {{ fieldName }}: {{ message }}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-button">Simpan Delivery Order</button>
+                <button type="button" class="ghost-button" @click="resetForm">Reset Form</button>
+            </div>
+        </form>
+    </div>
+</template>

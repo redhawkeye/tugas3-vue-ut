@@ -1,0 +1,27 @@
+<template id="tpl-badge">
+    <div
+        class="status-badge-wrap"
+        @mouseenter="showNote = true"
+        @mouseleave="showNote = false"
+    >
+        <span class="status-badge" v-bind:class="toneClass" v-bind:title="plainNote || status">
+            <template v-if="status === 'Aman'">
+                <span class="status-icon">✓</span>
+                <span v-text="'Aman'"></span>
+            </template>
+            <template v-else-if="status === 'Menipis'">
+                <span class="status-icon">!</span>
+                <span v-text="'Menipis'"></span>
+            </template>
+            <template v-else>
+                <span class="status-icon">×</span>
+                <span v-text="'Kosong'"></span>
+            </template>
+        </span>
+
+        <div class="note-preview" v-show="showNote && noteHtml">
+            <span class="note-preview-label">Catatan</span>
+            <div v-html="noteHtml"></div>
+        </div>
+    </div>
+</template>

@@ -1,0 +1,112 @@
+<template id="tpl-stock-form">
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2 class="panel-title" v-text="formTitle"></h2>
+                <p class="panel-subtitle">
+                    Form kecil ini menangani create dan update data stok bahan ajar.
+                    Tekan Enter pada field input untuk langsung menyimpan.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="tiny-button"
+                v-if="mode === 'edit'"
+                @click="cancelForm"
+            >
+                Kembali ke Tambah
+            </button>
+        </div>
+
+        <form @submit.prevent="submitForm">
+            <div class="form-grid">
+                <label class="field">
+                    <span>Kode Mata Kuliah</span>
+                    <input v-model.trim="localStock.kode" @keydown.enter.prevent="submitForm">
+                </label>
+
+                <label class="field">
+                    <span>Nama Mata Kuliah</span>
+                    <input v-model.trim="localStock.judul" @keydown.enter.prevent="submitForm">
+                </label>
+
+                <label class="field">
+                    <span>Kategori Mata Kuliah</span>
+                    <select v-model="localStock.kategori" @keydown.enter.prevent="submitForm">
+                        <option disabled value="">Pilih kategori</option>
+                        <option v-for="kategori in kategoriList" :key="kategori" :value="kategori">
+                            {{ kategori }}
+                        </option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>UT-Daerah</span>
+                    <select v-model="localStock.upbjj" @keydown.enter.prevent="submitForm">
+                        <option disabled value="">Pilih UT-daerah</option>
+                        <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">
+                            {{ upbjj }}
+                        </option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>Lokasi Rak</span>
+                    <input v-model.trim="localStock.lokasiRak" @keydown.enter.prevent="submitForm">
+                </label>
+
+                <label class="field">
+                    <span>Harga</span>
+                    <input type="number" min="0" v-model="localStock.harga" @keydown.enter.prevent="submitForm">
+                </label>
+
+                <label class="field">
+                    <span>Jumlah Stok</span>
+                    <input type="number" min="0" v-model="localStock.qty" @keydown.enter.prevent="submitForm">
+                </label>
+
+                <label class="field">
+                    <span>Safety Stock</span>
+                    <input type="number" min="0" v-model="localStock.safety" @keydown.enter.prevent="submitForm">
+                </label>
+            </div>
+
+            <label class="field" style="margin-top: 14px;">
+                <span>Catatan Status (HTML sederhana)</span>
+                <textarea
+                    v-model.trim="localStock.catatanHTML"
+                    placeholder="Contoh: &lt;strong&gt;Prioritas re-order&lt;/strong&gt;"
+                    @keydown.ctrl.enter.prevent="submitForm"
+                ></textarea>
+            </label>
+
+            <div class="status-preview">
+                <span class="mini-title">Preview Status</span>
+                <div class="mini-grid">
+                    <div>
+                        <status-badge :status="previewStatus" :note-html="localStock.catatanHTML"></status-badge>
+                    </div>
+                    <div>
+                        <div class="muted">Ringkasan stok</div>
+                        <strong>{{ localStock.qty || 0 }} buah</strong>
+                        <div class="help-text">Safety stock: {{ localStock.safety || 0 }} buah</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field-errors" v-if="hasErrors">
+                <div class="error-item" v-for="(message, fieldName) in validationErrors" :key="fieldName">
+                    {{ fieldName }}: {{ message }}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-button" v-text="submitLabel"></button>
+                <button type="button" class="ghost-button" @click="cancelForm">
+                    Reset Form
+                </button>
+            </div>
+        </form>
+    </div>
+</template>

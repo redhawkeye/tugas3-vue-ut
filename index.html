@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas Praktik 3 STSI4209</title>
+    <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="page-shell">
+            <header class="hero">
+                <div class="hero-copy">
+                    <p class="eyebrow">STSI4209 · Tugas Praktik 3</p>
+                    <h1>SITTA Bahan Ajar</h1>
+                    <p>
+                        Aplikasi pemesanan bahan ajar Universitas Terbuka berbasis Vue.js
+                        dengan organisasi komponen, template terpisah, data binding,
+                        watcher, filter, dan alur interaksi untuk pengelolaan stok serta
+                        tracking delivery order.
+                    </p>
+                </div>
+
+                <div class="hero-metrics">
+                    <article
+                        v-for="card in summaryCards"
+                        v-bind:key="card.label"
+                        class="metric-card"
+                        v-bind:class="'metric-' + card.tone"
+                    >
+                        <span class="metric-label" v-text="card.label"></span>
+                        <strong class="metric-value" v-text="card.value"></strong>
+                        <small class="metric-caption" v-text="card.caption"></small>
+                    </article>
+                </div>
+            </header>
+
+            <nav class="tab-switcher" aria-label="Navigasi halaman">
+                <button
+                    type="button"
+                    class="tab-button"
+                    v-bind:class="{ active: tab === 'stok' }"
+                    @click="tab = 'stok'"
+                >
+                    Stok
+                </button>
+                <button
+                    type="button"
+                    class="tab-button"
+                    v-bind:class="{ active: tab === 'tracking' }"
+                    @click="tab = 'tracking'"
+                >
+                    Tracking DO
+                </button>
+                <button
+                    type="button"
+                    class="tab-button"
+                    v-bind:class="{ active: tab === 'order' }"
+                    @click="tab = 'order'"
+                >
+                    Pemesanan
+                </button>
+            </nav>
+
+            <main class="app-main">
+                <section v-show="tab === 'stok'" class="app-section">
+                    <ba-stock-table
+                        v-bind:items="state.stok"
+                        v-bind:upbjj-list="state.upbjjList"
+                        v-bind:kategori-list="state.kategoriList"
+                        @create-stock="handleCreateStock"
+                        @update-stock="handleUpdateStock"
+                        @delete-request="requestDeleteStock"
+                    ></ba-stock-table>
+                </section>
+
+                <section v-show="tab === 'tracking'" class="app-section">
+                    <do-tracking
+                        v-bind:data="state.tracking"
+                        v-bind:packages="state.paket"
+                        @add-progress="handleAddProgress"
+                    ></do-tracking>
+                </section>
+
+                <section v-show="tab === 'order'" class="app-section">
+                    <order-form
+                        v-bind:paket="state.paket"
+                        v-bind:ekspedisi="state.pengirimanList"
+                        v-bind:upbjj-list="state.upbjjList"
+                        v-bind:orders="state.tracking"
+                        @created="handleNewDO"
+                    ></order-form>
+                </section>
+            </main>
+        </div>
+
+        <app-modal
+            ref="modal"
+            v-bind:open="modalState.open"
+            v-bind:title="modalState.title"
+            v-bind:message="modalState.message"
+            v-bind:confirm-text="modalState.confirmText"
+            v-bind:tone="modalState.tone"
+            @close="closeModal"
+            @confirm="confirmModal"
+        ></app-modal>
+    </div>
+
+    <!-- Scripts (urutan penting) -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="./js/services/api.js"></script>
+    <script src="./js/components/app-modal.js"></script>
+    <script src="./js/components/status-badge.js"></script>
+    <script src="./js/components/stock-form.js"></script>
+    <script src="./js/components/stock-table.js"></script>
+    <script src="./js/components/order-form.js"></script>
+    <script src="./js/components/do-tracking.js"></script>
+    <script src="./js/app.js"></script>
+</body>
+</html>

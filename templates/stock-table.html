@@ -1,0 +1,172 @@
+<template id="tpl-stock">
+    <section class="module">
+        <div class="module-grid stocks-layout">
+            <div class="stack gap-lg">
+                <stock-form
+                    v-bind:value="editorValue"
+                    v-bind:mode="editorMode"
+                    v-bind:upbjj-list="upbjjList"
+                    v-bind:kategori-list="kategoriList"
+                    @submit-stock="handleSubmitStock"
+                    @cancel="cancelEdit"
+                ></stock-form>
+            </div>
+
+            <div class="stack gap-lg">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2 class="panel-title">Filter dan Sortir Stok</h2>
+                            <p class="panel-subtitle">
+                                Filter disimpan pada computed property agar perubahan hanya dihitung
+                                ulang saat dependensinya berubah.
+                            </p>
+                        </div>
+
+                        <button type="button" class="ghost-button" @click="resetFilters">
+                            Reset Filter
+                        </button>
+                    </div>
+
+                    <div class="filter-grid">
+                        <label class="field">
+                            <span>UT-Daerah</span>
+                                <select v-model="localFilters.upbjj">
+                                    <option value="">Semua UT-daerah</option>
+                                    <option v-for="upbjj in upbjjList" v-bind:key="upbjj" v-bind:value="upbjj">
+                                        {{ upbjj }}
+                                    </option>
+                                </select>
+                            </label>
+
+                        <label class="field" v-show="localFilters.upbjj">
+                            <span>Kategori Mata Kuliah</span>
+                                <select v-model="localFilters.kategori">
+                                    <option value="">Semua kategori</option>
+                                    <option
+                                        v-for="kategori in availableCategories"
+                                        v-bind:key="kategori"
+                                        v-bind:value="kategori"
+                                    >
+                                        {{ kategori }}
+                                    </option>
+                                </select>
+                            </label>
+
+                        <label class="field">
+                            <span>Filter Pengingat</span>
+                            <select v-model="localFilters.alertMode">
+                                <option value="all">Semua stok</option>
+                                <option value="reorder">Qty &lt; Safety</option>
+                                <option value="empty">Stok kosong saja</option>
+                            </select>
+                        </label>
+
+                        <label class="field">
+                            <span>Sortir Data</span>
+                            <select v-model="localFilters.sortBy">
+                                <option value="judul-asc">Judul A-Z</option>
+                                <option value="judul-desc">Judul Z-A</option>
+                                <option value="qty-asc">Stok terkecil</option>
+                                <option value="qty-desc">Stok terbesar</option>
+                                <option value="harga-asc">Harga termurah</option>
+                                <option value="harga-desc">Harga termahal</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="summary-strip">
+                        <div class="summary-chip">
+                            <span class="muted">Aman</span>
+                            <strong>{{ summaryInfo.aman }}</strong>
+                        </div>
+                        <div class="summary-chip">
+                            <span class="muted">Menipis</span>
+                            <strong>{{ summaryInfo.menipis }}</strong>
+                        </div>
+                        <div class="summary-chip">
+                            <span class="muted">Kosong</span>
+                            <strong>{{ summaryInfo.kosong }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel table-panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2 class="panel-title">Daftar Stok Bahan Ajar</h2>
+                            <p class="panel-subtitle">
+                                Hover pada kolom status untuk melihat catatan stok. Gunakan tombol edit
+                                untuk memperbarui data, atau tombol hapus untuk menghapus data.
+                            </p>
+                        </div>
+
+                        <button type="button" class="tiny-button" @click="openCreateForm">
+                            Tambah Data Baru
+                        </button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Kode / Mata Kuliah</th>
+                                    <th>Kategori</th>
+                                    <th>UT-Daerah</th>
+                                    <th>Lokasi Rak</th>
+                                    <th>Harga</th>
+                                    <th>Stok</th>
+                                    <th>Safety</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(item, index) in filteredStocks" v-bind:key="item.id">
+                                    <td>{{ index }}</td>
+                                    <td>
+                                        <div class="course-cell">
+                                            <strong>{{ item.kode | uppercase }}</strong>
+                                            <small>{{ item.judul }}</small>
+                                        </div>
+                                    </td>
+                                    <td>{{ item.kategori }}</td>
+                                    <td>{{ item.upbjj }}</td>
+                                    <td>{{ item.lokasiRak }}</td>
+                                    <td>{{ item.harga | currencyIdr }}</td>
+                                    <td>{{ item.qty | unitBuah }}</td>
+                                    <td>{{ item.safety | unitBuah }}</td>
+                                    <td>
+                                        <status-badge
+                                            v-bind:status="resolveStatus(item)"
+                                            v-bind:note-html="item.catatanHTML"
+                                        ></status-badge>
+                                    </td>
+                                    <td>
+                                        <div class="actions-cell">
+                                            <button type="button" class="tiny-button" @click="openEditForm(item)">
+                                                Edit
+                                            </button>
+                                            <button type="button" class="danger-button" @click="requestDelete(item)">
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr v-if="!filteredStocks.length">
+                                    <td colspan="10">
+                                        <div class="empty-state">
+                                            Tidak ada data stok yang cocok dengan kombinasi filter saat ini.
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>

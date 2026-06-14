@@ -1,0 +1,183 @@
+{
+    "upbjjList": [
+        "Jakarta",
+        "Surabaya",
+        "Makassar",
+        "Padang",
+        "Denpasar"
+    ],
+    "kategoriList": [
+        "MK Wajib",
+        "MK Pilihan",
+        "Praktikum",
+        "Problem-Based"
+    ],
+    "pengirimanList": [
+        {
+            "kode": "REG",
+            "nama": "JNE Regular"
+        },
+        {
+            "kode": "EXP",
+            "nama": "JNE Express"
+        }
+    ],
+    "paket": [
+        {
+            "kode": "PAKET-UT-001",
+            "nama": "Paket IPS Dasar",
+            "isi": [
+                "EKMA4116",
+                "EKMA4115"
+            ],
+            "harga": 120000
+        },
+        {
+            "kode": "PAKET-UT-002",
+            "nama": "Paket IPA Dasar",
+            "isi": [
+                "BIOL4201",
+                "FISIP4001"
+            ],
+            "harga": 140000
+        },
+        {
+            "kode": "PAKET-UT-003",
+            "nama": "Paket Problem Solving",
+            "isi": [
+                "ADBI4430",
+                "SOSI4310"
+            ],
+            "harga": 165000
+        }
+    ],
+    "stok": [
+        {
+            "kode": "EKMA4116",
+            "judul": "Pengantar Manajemen",
+            "kategori": "MK Wajib",
+            "upbjj": "Jakarta",
+            "lokasiRak": "R1-A3",
+            "harga": 65000,
+            "qty": 28,
+            "safety": 20,
+            "catatanHTML": "<em>Edisi 2024, cetak ulang stabil.</em>"
+        },
+        {
+            "kode": "EKMA4115",
+            "judul": "Pengantar Akuntansi",
+            "kategori": "MK Wajib",
+            "upbjj": "Jakarta",
+            "lokasiRak": "R1-A4",
+            "harga": 60000,
+            "qty": 7,
+            "safety": 15,
+            "catatanHTML": "<strong>Cover baru</strong>, prioritaskan re-order mingguan."
+        },
+        {
+            "kode": "BIOL4201",
+            "judul": "Biologi Umum (Praktikum)",
+            "kategori": "Praktikum",
+            "upbjj": "Surabaya",
+            "lokasiRak": "R3-B2",
+            "harga": 80000,
+            "qty": 12,
+            "safety": 10,
+            "catatanHTML": "Butuh <u>pendingin</u> untuk kit basah."
+        },
+        {
+            "kode": "FISIP4001",
+            "judul": "Dasar-Dasar Sosiologi",
+            "kategori": "MK Pilihan",
+            "upbjj": "Makassar",
+            "lokasiRak": "R2-C1",
+            "harga": 55000,
+            "qty": 2,
+            "safety": 8,
+            "catatanHTML": "Stok <i>menipis</i>, siapkan replenishment dari gudang pusat."
+        },
+        {
+            "kode": "ADBI4430",
+            "judul": "Administrasi Bisnis Digital",
+            "kategori": "Problem-Based",
+            "upbjj": "Denpasar",
+            "lokasiRak": "R4-D1",
+            "harga": 90000,
+            "qty": 0,
+            "safety": 6,
+            "catatanHTML": "<strong>Rak kosong</strong>. Menunggu kiriman cetak baru."
+        },
+        {
+            "kode": "SOSI4310",
+            "judul": "Metode Penelitian Sosial",
+            "kategori": "MK Pilihan",
+            "upbjj": "Padang",
+            "lokasiRak": "R2-B4",
+            "harga": 72000,
+            "qty": 16,
+            "safety": 16,
+            "catatanHTML": "Stok pas ambang safety, monitor akhir pekan ini."
+        }
+    ],
+    "tracking": [
+        {
+            "nomorDO": "DO2025-001",
+            "nim": "123456789",
+            "nama": "Rina Wulandari",
+            "upbjj": "Jakarta",
+            "status": "Dalam Perjalanan",
+            "ekspedisi": "JNE Regular",
+            "tanggalKirim": "2025-08-25",
+            "paketKode": "PAKET-UT-001",
+            "total": 120000,
+            "perjalanan": [
+                {
+                    "waktu": "2025-08-26 08:15:20",
+                    "keterangan": "Paket berangkat dari gudang pusat menuju hub Jakarta."
+                },
+                {
+                    "waktu": "2025-08-25 10:12:20",
+                    "keterangan": "Delivery order diterima dan diproses di loket TANGSEL."
+                }
+            ]
+        },
+        {
+            "nomorDO": "DO2025-002",
+            "nim": "220198765",
+            "nama": "Bima Prakoso",
+            "upbjj": "Surabaya",
+            "status": "Diproses Gudang",
+            "ekspedisi": "JNE Express",
+            "tanggalKirim": "2025-08-27",
+            "paketKode": "PAKET-UT-002",
+            "total": 140000,
+            "perjalanan": [
+                {
+                    "waktu": "2025-08-27 09:04:11",
+                    "keterangan": "Dokumen DO divalidasi dan paket sedang dipacking."
+                }
+            ]
+        },
+        {
+            "nomorDO": "DO2025-003",
+            "nim": "210167890",
+            "nama": "Salsa Nirmala",
+            "upbjj": "Denpasar",
+            "status": "Terkirim",
+            "ekspedisi": "JNE Express",
+            "tanggalKirim": "2025-08-21",
+            "paketKode": "PAKET-UT-003",
+            "total": 165000,
+            "perjalanan": [
+                {
+                    "waktu": "2025-08-23 17:22:00",
+                    "keterangan": "Paket diterima mahasiswa dan proses distribusi selesai."
+                },
+                {
+                    "waktu": "2025-08-22 11:30:00",
+                    "keterangan": "Kurir melakukan pengantaran ke alamat tujuan."
+                }
+            ]
+        }
+    ]
+}

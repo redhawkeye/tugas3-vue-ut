@@ -1,0 +1,22 @@
+<template id="tpl-modal">
+    <div class="modal-shell" v-if="open">
+        <div class="modal-backdrop" @click="$emit('close')"></div>
+        <div class="modal-card" role="dialog" aria-modal="true">
+            <h3 v-text="title"></h3>
+            <p v-text="message"></p>
+
+            <div class="modal-actions">
+                <button type="button" class="ghost-button" @click="$emit('close')">
+                    Batal
+                </button>
+                <button
+                    type="button"
+                    class="danger-button"
+                    :class="{ 'primary-button': tone !== 'danger' }"
+                    @click="$emit('confirm')"
+                    v-text="confirmText"
+                ></button>
+            </div>
+        </div>
+    </div>
+</template>
